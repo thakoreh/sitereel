@@ -60,8 +60,9 @@ export default function CreatePage() {
       setStage("preview");
     } catch (error) {
       console.error("Video generation failed:", error);
+      const errMsg = error instanceof Error ? error.message : "Failed to generate video";
+      setStatus(`Error: ${errMsg}`);
       setStage("input");
-      setStatus(`Error: ${error instanceof Error ? error.message : "Failed to generate video"}`);
     }
   }, [url, template, duration, videoUrl]);
 
@@ -112,6 +113,12 @@ export default function CreatePage() {
 
           {stage === "input" && (
             <div className="space-y-8">
+              {/* Error message */}
+              {status && status.startsWith("Error") && (
+                <div className="p-4 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+                  {status}
+                </div>
+              )}
               {/* URL Input */}
               <div className="glass-card p-6">
                 <URLForm

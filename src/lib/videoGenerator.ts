@@ -20,20 +20,125 @@ interface GenerationOptions {
 
 function loadScreenshot(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
-    const screenshotUrl = `https://image.thum.io/get/width/1920/crop/1080/${encodeURIComponent(url)}`;
+    // Try multiple screenshot APIs — some support CORS, some don't
+    const apis = [
+      `https://image.thum.io/get/width/1920/crop/1080/${encodeURIComponent(url)}`,
+      `https://api.microlink.io/?url=${encodeURIComponent(url)}&screenshot=true&meta=false&embed=screenshot.url&width=1920&height=1080`,
+    ];
+    
+    let attempts = 0;
+    
+    function tryLoad(screenshotUrl: string) {
+      // Method 1: fetch + blob (avoids CORS on img)
+      fetch(screenshotUrl, { mode: 'cors' })
+        .then(r => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return r.blob();
+        })
+        .then(blob => {
+          const img = new Image();
+          img.src = URL.createObjectURL(blob);
+          img.onload = () => resolve(img);
+          img.onerror = () => nextAttempt();
+        })
+        .catch(() => {
+          // Method 2: direct image load (works if service sends CORS headers)
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => resolve(img);
+          img.onerror = () => nextAttempt();
+          img.src = screenshotUrl;
+        });
+    }
+    
+    function nextAttempt() {
+      attempts++;
+      if (attempts < apis.length) {
+        tryLoad(apis[attempts]);
+      } else {
+        // All APIs failed — generate a placeholder
+        createPlaceholder(url).then(resolve).catch(reject);
+      }
+    }
+    
+    tryLoad(apis[0]);
+  });
+}
+
+function createPlaceholder(url: string): Promise<HTMLImageElement> {
+  // Create a visual placeholder with the URL text and a gradient background
+  const canvas = document.createElement('canvas');
+  canvas.width = 1920;
+  canvas.height = 1080;
+  const ctx = canvas.getContext('2d')!;
+  
+  // Background gradient
+  const gradient = ctx.createLinearGradient(0, 0, 1920, 1080);
+  gradient.addColorStop(0, '#1a1a2e');
+  gradient.addColorStop(0.5, '#16213e');
+  gradient.addColorStop(1, '#0f3460');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 1920, 1080);
+  
+  // Grid pattern
+  ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < 1920; x += 60) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, 1080);
+    ctx.stroke();
+  }
+  for (let y = 0; y < 1080; y += 60) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(1920, y);
+    ctx.stroke();
+  }
+  
+  // Center glow
+  const glow = ctx.createRadialGradient(960, 540, 0, 960, 540, 400);
+  glow.addColorStop(0, 'rgba(59, 130, 246, 0.15)');
+  glow.addColorStop(1, 'rgba(59, 130, 246, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, 1920, 1080);
+  
+  // URL text
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 48px system-ui, -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  
+  // Truncate URL if too long
+  const displayUrl = url.length > 50 ? url.substring(0, 47) + '...' : url;
+  ctx.fillText(displayUrl, 960, 540);
+  
+  // Subtitle
+  ctx.fillStyle = 'rgba(255,255,255,0.4)';
+  ctx.font = '24px system-ui, -apple-system, sans-serif';
+  ctx.fillText('SiteReel Preview', 960, 600);
+  
+  // Decorative frame
+  ctx.strokeStyle = 'rgba(59, 130, 246, 0.3)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(80, 80, 1760, 920);
+  
+  // Corner accents
+  ctx.fillStyle = '#3b82f6';
+  ctx.fillRect(80, 80, 40, 3);
+  ctx.fillRect(80, 80, 3, 40);
+  ctx.fillRect(1800, 80, -40, 3);
+  ctx.fillRect(1840, 80, 3, 40);
+  ctx.fillRect(80, 1000, 40, 3);
+  ctx.fillRect(80, 1000, 3, -40);
+  ctx.fillRect(1800, 1000, -40, 3);
+  ctx.fillRect(1840, 1000, 3, -40);
+  
+  // Convert canvas to image
+  return new Promise((resolve) => {
     const img = new Image();
-    img.crossOrigin = "anonymous";
-    
     img.onload = () => resolve(img);
-    img.onerror = () => {
-      // Try without crossOrigin if it fails
-      const img2 = new Image();
-      img2.src = screenshotUrl;
-      img2.onload = () => resolve(img2);
-      img2.onerror = () => reject(new Error("Failed to load screenshot"));
-    };
-    
-    img.src = screenshotUrl;
+    img.src = canvas.toDataURL('image/png');
   });
 }
 
