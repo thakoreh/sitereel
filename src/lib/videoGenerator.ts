@@ -66,30 +66,25 @@ async function loadScreenshot(url: string): Promise<HTMLImageElement> {
   const parsedUrl = new URL(url);
   const domain = parsedUrl.hostname;
 
-  // Strategy a) api.microlink.io with screenshot embed
+  // Strategy 1: Our in-house Playwright screenshot service (localhost)
+  // This produces real, high-quality screenshots — no third-party dependency
+  const localUrl = `http://localhost:3456/screenshot?url=${encodedUrl}&width=1920&height=1080&format=png`;
+  try {
+    const img = await tryFetchImage(localUrl);
+    if (img && img.naturalWidth >= 320) return img;
+  } catch {
+    // Local server not running — fall through
+  }
+
+  // Strategy 2: microlink.io
   const microlinkApiUrl = `https://api.microlink.io/?url=${encodedUrl}&screenshot=true&meta=false&embed=screenshot.url&width=1920&height=1080`;
   let img = await tryFetchImage(microlinkApiUrl);
-  if (img) return img;
+  if (img && img.naturalWidth > 100) return img;
 
-  // Strategy b) image.thum.io full page (no crop)
+  // Strategy 3: thum.io (unreliable — often returns watermark only)
   const thumFullUrl = `https://image.thum.io/get/width/1920/${encodeURIComponent(url)}`;
   img = await tryFetchImage(thumFullUrl);
-  if (img) return img;
-
-  // Strategy c) screenshotapi.net
-  const screenshotApiUrl = `https://shot.screenshotapi.net/screenshot?url=${encodedUrl}&token=free&width=1920&height=1080&full_page=true`;
-  img = await tryLoadImageDirect(screenshotApiUrl);
-  if (img && img.width > 100) return img;
-
-  // Strategy d) Alternative thum.io with different params
-  const thumAltUrl = `https://image.thum.io/get/width/1280/${encodeURIComponent(url)}`;
-  img = await tryFetchImage(thumAltUrl);
-  if (img) return img;
-
-  // Strategy e) Final fallback - use screenshotapi with different approach
-  const screenShotApiAlt = `https://shot.screenshotapi.net/screenshot?url=${encodedUrl}&token=free&output=image&width=1280`;
-  img = await tryLoadImageDirect(screenShotApiAlt);
-  if (img && img.width > 100) return img;
+  if (img && img.naturalWidth > 100) return img;
 
   // All failed - create a convincing mockup placeholder
   return createConvincingPlaceholder(url, domain);
