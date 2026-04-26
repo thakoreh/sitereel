@@ -66,8 +66,8 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Right side - 40% - demo video */}
-            <div className="lg:col-span-2 hidden lg:block">
+            {/* Right side - demo video */}
+            <div className="lg:col-span-2 mt-8 lg:mt-0">
               <div className="relative">
                 <div className="w-full aspect-video rounded-2xl bg-[rgba(255,255,255,0.03)] border border-white/6 overflow-hidden">
                   <video
