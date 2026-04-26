@@ -1,11 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg-primary: #050a14;
-  --color-bg-secondary: #0a1628;
-  --color-accent-blue: #60a5fa;
-  --color-accent-purple: #a78bfa;
-  --color-accent-cyan: #22d3ee;
+  --color-bg-primary: #09090b;
+  --color-surface: rgba(255, 255, 255, 0.03);
+  --color-border: rgba(255, 255, 255, 0.06);
+  --color-border-hover: rgba(255, 255, 255, 0.12);
+  --color-text-primary: #fafafa;
+  --color-text-secondary: #a1a1aa;
+  --color-text-tertiary: #71717a;
+  --color-accent: #3b82f6;
+  --color-accent-hover: #2563eb;
 }
 
 * {
@@ -17,13 +21,13 @@ html {
 }
 
 body {
-  background-color: #050a14;
-  color: #ffffff;
-  min-height: 100vh;
+  background-color: #09090b;
+  color: #fafafa;
+  min-height: 100dvh;
 }
 
 ::selection {
-  background-color: #a78bfa;
+  background-color: #3b82f6;
   color: white;
 }
 
@@ -33,7 +37,7 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #0a1628;
+  background: #09090b;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -46,16 +50,13 @@ body {
 }
 
 .gradient-text {
-  background: linear-gradient(135deg, #60a5fa, #a78bfa);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: #3b82f6;
 }
 
 .glass-card {
   backdrop-filter: blur(20px) saturate(180%);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 16px;
 }
 
@@ -68,16 +69,21 @@ body {
   border-radius: 0.75rem;
   font-weight: 600;
   transition: all 0.2s;
-  background: linear-gradient(135deg, #60a5fa, #a78bfa);
+  background: #3b82f6;
   color: white;
-  box-shadow: 0 4px 15px rgba(96, 165, 250, 0.3);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
   border: none;
   cursor: pointer;
 }
 
 .btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(96, 165, 250, 0.4);
+  background: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.btn-primary:active {
+  transform: scale-[0.98];
 }
 
 .btn-primary:disabled {
@@ -95,47 +101,29 @@ body {
   border-radius: 0.75rem;
   font-weight: 600;
   transition: all 0.2s;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #ffffff;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: #fafafa;
   cursor: pointer;
 }
 
 .btn-secondary:hover {
-  transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .feature-card {
   padding: 1.5rem;
   border-radius: 1rem;
-  transition: all 0.3s;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: border-color 0.2s;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   position: relative;
   overflow: hidden;
 }
 
-.feature-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, #60a5fa, #a78bfa);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.feature-card:hover::before {
-  opacity: 1;
-}
-
 .feature-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
 .input-field {
@@ -143,19 +131,19 @@ body {
   padding: 0.75rem 1rem;
   border-radius: 0.75rem;
   transition: all 0.2s;
-  background: #0a1628;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #ffffff;
+  background: #09090b;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: #fafafa;
 }
 
 .input-field:focus {
   outline: none;
-  border-color: #60a5fa;
-  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
 }
 
 .input-field::placeholder {
-  color: #64748b;
+  color: #52525b;
 }
 
 .input-field:disabled {
@@ -163,110 +151,44 @@ body {
   cursor: not-allowed;
 }
 
-.mesh-bg {
+.subtle-bg {
   position: relative;
   overflow: hidden;
 }
 
-.mesh-bg::before {
+.subtle-bg::after {
   content: "";
   position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: radial-gradient(circle at 30% 30%, rgba(96, 165, 250, 0.15) 0%, transparent 50%),
-              radial-gradient(circle at 70% 70%, rgba(167, 139, 250, 0.15) 0%, transparent 50%),
-              radial-gradient(circle at 50% 50%, rgba(34, 211, 238, 0.1) 0%, transparent 50%);
-  animation: meshFloat 20s ease-in-out infinite;
+  top: -20%;
+  right: -10%;
+  width: 60%;
+  height: 60%;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, transparent 70%);
   pointer-events: none;
-}
-
-@keyframes meshFloat {
-  0%, 100% {
-    transform: translate(0, 0) rotate(0deg);
-  }
-  25% {
-    transform: translate(2%, 2%) rotate(1deg);
-  }
-  50% {
-    transform: translate(-1%, 1%) rotate(-1deg);
-  }
-  75% {
-    transform: translate(1%, -2%) rotate(0.5deg);
-  }
-}
-
-.orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(60px);
-  opacity: 0.5;
-  animation: orbFloat 15s ease-in-out infinite;
-  pointer-events: none;
-}
-
-.orb-1 {
-  width: 300px;
-  height: 300px;
-  background: rgba(96, 165, 250, 0.3);
-  top: 10%;
-  left: 20%;
-  animation-delay: 0s;
-}
-
-.orb-2 {
-  width: 400px;
-  height: 400px;
-  background: rgba(167, 139, 250, 0.25);
-  top: 50%;
-  right: 10%;
-  animation-delay: -5s;
-}
-
-.orb-3 {
-  width: 250px;
-  height: 250px;
-  background: rgba(34, 211, 238, 0.2);
-  bottom: 10%;
-  left: 30%;
-  animation-delay: -10s;
-}
-
-@keyframes orbFloat {
-  0%, 100% {
-    transform: translate(0, 0) scale(1);
-  }
-  33% {
-    transform: translate(30px, -30px) scale(1.1);
-  }
-  66% {
-    transform: translate(-20px, 20px) scale(0.9);
-  }
+  filter: blur(40px);
 }
 
 .pricing-card {
   padding: 2rem;
   border-radius: 1rem;
-  transition: all 0.3s;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: border-color 0.2s;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .pricing-card:hover {
-  transform: translateY(-8px);
-  border-color: #60a5fa;
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
 .pricing-card.featured {
-  border-color: #a78bfa;
-  background: linear-gradient(180deg, rgba(167, 139, 250, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+  border-color: rgba(59, 130, 246, 0.5);
+  border-top: 2px solid #3b82f6;
 }
 
 .step-connector {
   height: 2px;
   flex: 1;
-  background: linear-gradient(90deg, #60a5fa, #a78bfa);
+  background: rgba(59, 130, 246, 0.5);
   position: relative;
 }
 
@@ -287,19 +209,18 @@ body {
   border-radius: 0.75rem;
   cursor: pointer;
   transition: all 0.2s;
-  border: 2px solid rgba(255, 255, 255, 0.1);
+  border: 2px solid rgba(255, 255, 255, 0.06);
   text-align: left;
   background: transparent;
 }
 
 .template-card:hover {
-  border-color: rgba(255, 255, 255, 0.2);
-  transform: scale(1.02);
+  border-color: rgba(255, 255, 255, 0.12);
 }
 
 .template-card.selected {
-  border-color: #60a5fa;
-  background: rgba(96, 165, 250, 0.1);
+  border-color: #3b82f6;
+  background: rgba(59, 130, 246, 0.1);
 }
 
 .template-card:disabled {
@@ -312,20 +233,20 @@ body {
   border-radius: 0.5rem;
   font-weight: 500;
   transition: all 0.2s;
-  background: #0a1628;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #94a3b8;
+  background: #09090b;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: #71717a;
   cursor: pointer;
 }
 
 .duration-btn:hover {
-  border-color: rgba(255, 255, 255, 0.2);
-  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #fafafa;
 }
 
 .duration-btn.selected {
-  background: linear-gradient(135deg, #60a5fa, #a78bfa);
-  border-color: transparent;
+  background: #3b82f6;
+  border-color: #3b82f6;
   color: white;
 }
 
@@ -334,9 +255,9 @@ body {
   border-radius: 0.75rem;
   font-family: monospace;
   font-size: 0.875rem;
-  background: #0a1628;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #22d3ee;
+  background: #09090b;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: #3b82f6;
   overflow-x: auto;
 }
 

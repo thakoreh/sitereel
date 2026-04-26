@@ -92,8 +92,8 @@ export default function VideoPreview({ blob, videoUrl, onReset }: VideoPreviewPr
               onClick={() => setEmbedType("iframe")}
               className={`px-3 py-1 rounded-lg text-sm transition-colors ${
                 embedType === "iframe"
-                  ? "bg-purple-500/20 text-purple-400"
-                  : "text-slate-400 hover:text-white"
+                  ? "bg-[#3b82f6]/20 text-[#3b82f6]"
+                  : "text-zinc-400 hover:text-white"
               }`}
             >
               Iframe

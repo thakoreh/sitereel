@@ -2,7 +2,7 @@
 
 import { useState, useRef, useCallback, useEffect } from "react";
 import Link from "next/link";
-import { Video, ArrowLeft, Loader2 } from "lucide-react";
+import { Video, ArrowLeft, Loader2, Lightbulb, Film } from "lucide-react";
 import URLForm from "@/components/URLForm";
 import TemplateSelector from "@/components/TemplateSelector";
 import VideoPreview from "@/components/VideoPreview";
@@ -77,16 +77,16 @@ export default function CreatePage() {
   };
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-[100dvh]">
       {/* Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-[#050a14]/80 border-b border-white/5">
+      <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-[#09090b]/80 border-b border-white/5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <Link href="/" className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-lg bg-[#3b82f6] flex items-center justify-center">
                 <Video className="w-5 h-5 text-white" />
               </div>
-              <span className="text-xl font-bold gradient-text">SiteReel</span>
+              <span className="text-xl font-bold text-[#fafafa]">SiteReel</span>
             </Link>
             <Link
               href="/"
@@ -103,10 +103,10 @@ export default function CreatePage() {
       <main className="pt-24 pb-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
-          <div className="text-center mb-12">
+          <div className="mb-12">
             <h1 className="text-4xl font-bold mb-4">Create Your Promo Video</h1>
-            <p className="text-slate-400 text-lg">
-              Enter a URL, pick a style, and get a stunning video in seconds
+            <p className="text-zinc-400 text-lg">
+              Enter a URL, pick a style, and get a video in seconds
             </p>
           </div>
 
@@ -133,7 +133,7 @@ export default function CreatePage() {
 
               {/* Duration Selector */}
               <div className="glass-card p-6">
-                <label className="block text-sm font-medium text-slate-300 mb-3">
+                <label className="block text-sm font-medium text-zinc-300 mb-3">
                   Video Duration
                 </label>
                 <div className="flex gap-3">
@@ -154,21 +154,21 @@ export default function CreatePage() {
           {stage === "generating" && (
             <div className="space-y-8">
               <div className="glass-card p-8 text-center">
-                <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-br from-blue-500/20 to-purple-500/20 flex items-center justify-center">
-                  <Loader2 className="w-10 h-10 text-blue-400 animate-spin" />
+                <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-[#3b82f6]/10 flex items-center justify-center">
+                  <Loader2 className="w-10 h-10 text-[#3b82f6] animate-spin" />
                 </div>
                 <h2 className="text-2xl font-semibold mb-2">Creating Your Video</h2>
-                <p className="text-slate-400 mb-6">{status}</p>
+                <p className="text-zinc-400 mb-6">{status}</p>
                 
                 {/* Progress Bar */}
                 <div className="max-w-md mx-auto">
-                  <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div className="h-2 bg-zinc-800 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-blue-500 to-purple-500 transition-all duration-300 ease-out"
+                      className="h-full bg-[#3b82f6] transition-all duration-300 ease-out"
                       style={{ width: `${progress}%` }}
                     />
                   </div>
-                  <p className="text-sm text-slate-400 mt-2">{Math.round(progress)}%</p>
+                  <p className="text-sm text-zinc-400 mt-2">{Math.round(progress)}%</p>
                 </div>
 
                 {/* Hidden canvas for rendering */}
@@ -197,9 +197,10 @@ export default function CreatePage() {
             <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="glass-card p-6">
                 <h3 className="font-semibold mb-2 flex items-center gap-2">
-                  <span className="text-2xl">💡</span> Pro Tips
+                  <Lightbulb className="w-5 h-5 text-[#3b82f6]" />
+                  Pro Tips
                 </h3>
-                <ul className="text-sm text-slate-400 space-y-2">
+                <ul className="text-sm text-zinc-400 space-y-2">
                   <li>• For best results, use landing pages with clear visuals</li>
                   <li>• Pages with minimal text work better in video format</li>
                   <li>• Product pages and portfolios make great promo videos</li>
@@ -207,9 +208,10 @@ export default function CreatePage() {
               </div>
               <div className="glass-card p-6">
                 <h3 className="font-semibold mb-2 flex items-center gap-2">
-                  <span className="text-2xl">🎬</span> Video Formats
+                  <Film className="w-5 h-5 text-[#3b82f6]" />
+                  Video Formats
                 </h3>
-                <ul className="text-sm text-slate-400 space-y-2">
+                <ul className="text-sm text-zinc-400 space-y-2">
                   <li>• Output format: WebM (VP9 codec)</li>
                   <li>• Resolution: 1920x1080 (Full HD)</li>
                   <li>• Frame rate: 30fps</li>

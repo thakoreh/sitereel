@@ -91,12 +91,12 @@ export default function TemplateSelector({ selected, onSelect, disabled }: Templ
               )}
               {template.preview === "pan-scroll" && (
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="w-12 h-4 rounded bg-gradient-to-r from-blue-400/30 via-purple-400/30 to-cyan-400/30 animate-bounce" />
+                  <div className="w-12 h-4 rounded bg-[#3b82f6]/30 animate-bounce" />
                 </div>
               )}
               {template.preview === "spotlight" && (
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="w-6 h-6 rounded-full bg-purple-400/30 animate-ping" />
+                  <div className="w-6 h-6 rounded-full bg-[#3b82f6]/30 animate-ping" />
                 </div>
               )}
             </div>
