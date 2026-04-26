@@ -47,10 +47,10 @@ export default function HomePage() {
                   Create Your Video
                   <ArrowRight className="w-5 h-5" />
                 </Link>
-                <button className="btn-secondary flex items-center gap-2 text-lg px-8 py-4">
+                <a href="#demo-video" onClick={(e) => { e.preventDefault(); document.getElementById('demo-video')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); const v = document.getElementById('demo-video') as HTMLVideoElement; v?.play(); }} className="btn-secondary flex items-center gap-2 text-lg px-8 py-4">
                   <Play className="w-5 h-5" />
                   Watch Demo
-                </button>
+                </a>
               </div>
 
               <div className="flex items-center gap-6 mt-10 pt-10 border-t border-white/6">
@@ -66,13 +66,23 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Right side - 40% - abstract visual */}
+            {/* Right side - 40% - demo video */}
             <div className="lg:col-span-2 hidden lg:block">
               <div className="relative">
-                <div className="w-full aspect-square rounded-2xl bg-[rgba(255,255,255,0.03)] border border-white/6 flex items-center justify-center">
-                  <div className="w-3/4 h-3/4 rounded-xl bg-gradient-to-br from-[#3b82f6]/20 to-transparent border border-white/6 flex items-center justify-center">
-                    <Video className="w-16 h-16 text-[#3b82f6]/60" />
-                  </div>
+                <div className="w-full aspect-video rounded-2xl bg-[rgba(255,255,255,0.03)] border border-white/6 overflow-hidden">
+                  <video
+                    id="demo-video"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="w-full h-full object-cover"
+                  >
+                    <source src="/sitereel/demo.webm" type="video/webm" />
+                  </video>
+                </div>
+                <div className="absolute -bottom-3 -right-3 w-24 h-24 rounded-xl bg-[#3b82f6]/10 border border-white/6 flex items-center justify-center">
+                  <span className="text-xs font-medium text-[#3b82f6]">Live Demo</span>
                 </div>
               </div>
             </div>
