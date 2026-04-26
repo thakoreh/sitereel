@@ -1,27 +1,23 @@
 "use client";
 
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect } from "react";
 import Link from "next/link";
-import { Video, ArrowLeft, Loader2, Lightbulb, Film } from "lucide-react";
-import URLForm from "@/components/URLForm";
-import TemplateSelector from "@/components/TemplateSelector";
-import VideoPreview from "@/components/VideoPreview";
-import { generateVideo, type VideoTemplate } from "@/lib/videoGenerator";
+import { Video, ArrowLeft, Loader2, Lightbulb, Film, Download, Play, AlertCircle } from "lucide-react";
 
-type Stage = "input" | "generating" | "preview";
+type VideoTemplate = "cinematic-zoom";
+
+type Stage = "input" | "analyzing" | "generating" | "preview";
 
 export default function CreatePage() {
   const [url, setUrl] = useState("");
   const [template, setTemplate] = useState<VideoTemplate>("cinematic-zoom");
-  const [duration, setDuration] = useState(30);
   const [stage, setStage] = useState<Stage>("input");
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState("");
-  const [blob, setBlob] = useState<Blob | null>(null);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  // Cleanup video URL on unmount
+  // Cleanup on unmount
   useEffect(() => {
     return () => {
       if (videoUrl) {
@@ -31,11 +27,12 @@ export default function CreatePage() {
   }, [videoUrl]);
 
   const handleGenerate = useCallback(async () => {
-    if (!url || !canvasRef.current) return;
+    if (!url) return;
 
-    setStage("generating");
+    setStage("analyzing");
     setProgress(0);
-    setStatus("Starting...");
+    setStatus("Analyzing page...");
+    setError(null);
 
     try {
       // Clean up previous video URL
@@ -43,38 +40,74 @@ export default function CreatePage() {
         URL.revokeObjectURL(videoUrl);
         setVideoUrl(null);
       }
-      setBlob(null);
 
-      const resultBlob = await generateVideo({
-        url,
-        template,
-        duration,
-        canvas: canvasRef.current,
-        onProgress: (percent) => setProgress(percent),
-        onStatus: (msg) => setStatus(msg),
-      });
+      // First, analyze the URL
+      const analyzeResponse = await fetch(
+        `http://localhost:3456/analyze?url=${encodeURIComponent(url)}`
+      );
+      
+      if (!analyzeResponse.ok) {
+        throw new Error(`Analysis failed: ${analyzeResponse.statusText}`);
+      }
 
-      setBlob(resultBlob);
-      const videoObjectUrl = URL.createObjectURL(resultBlob);
+      const analysis = await analyzeResponse.json();
+      setStatus("Page analyzed. Starting video generation...");
+
+      // Now generate the video via POST
+      setStage("generating");
+      setProgress(10);
+      setStatus("Generating video (this takes 10-20 seconds)...");
+
+      const generateResponse = await fetch(
+        `http://localhost:3456/generate?url=${encodeURIComponent(url)}&template=${template}&duration=6`,
+        { method: "POST" }
+      );
+
+      if (!generateResponse.ok) {
+        throw new Error(`Generation failed: ${generateResponse.statusText}`);
+      }
+
+      // Progress update since we can't track real progress for binary download
+      setProgress(50);
+
+      const blob = await generateResponse.blob();
+      setProgress(100);
+
+      if (blob.size === 0) {
+        throw new Error("Generated video is empty");
+      }
+
+      const videoObjectUrl = URL.createObjectURL(blob);
       setVideoUrl(videoObjectUrl);
       setStage("preview");
-    } catch (error) {
-      console.error("Video generation failed:", error);
-      const errMsg = error instanceof Error ? error.message : "Failed to generate video";
-      setStatus(`Error: ${errMsg}`);
+    } catch (err) {
+      console.error("Video generation failed:", err);
+      const errMsg = err instanceof Error ? err.message : "Failed to generate video";
+      setError(errMsg);
+      setStatus("");
       setStage("input");
     }
-  }, [url, template, duration, videoUrl]);
+  }, [url, template, videoUrl]);
 
   const handleReset = () => {
     if (videoUrl) {
       URL.revokeObjectURL(videoUrl);
     }
-    setBlob(null);
     setVideoUrl(null);
     setStage("input");
     setProgress(0);
     setStatus("");
+    setError(null);
+  };
+
+  const handleDownload = () => {
+    if (!videoUrl) return;
+    const a = document.createElement("a");
+    a.href = videoUrl;
+    a.download = `sitereel-${Date.now()}.webm`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
   };
 
   return (
@@ -91,7 +124,7 @@ export default function CreatePage() {
             </Link>
             <Link
               href="/"
-              className="btn-secondary text-sm py-2 px-4 flex items-center gap-2"
+              className="text-sm text-zinc-400 hover:text-white transition-colors flex items-center gap-2"
             >
               <ArrowLeft className="w-4 h-4" />
               Back
@@ -107,72 +140,76 @@ export default function CreatePage() {
           <div className="mb-12">
             <h1 className="text-4xl font-bold mb-4">Create Your Promo Video</h1>
             <p className="text-zinc-400 text-lg">
-              Enter a URL, pick a style, and get a video in seconds
+              Enter a URL and get a stunning promo video in seconds
             </p>
           </div>
 
+          {/* Error message */}
+          {error && (
+            <div className="mb-6 p-4 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+              {error}
+            </div>
+          )}
+
           {stage === "input" && (
             <div className="space-y-8">
-              {/* Error message */}
-              {status && status.startsWith("Error") && (
-                <div className="p-4 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
-                  {status}
-                </div>
-              )}
               {/* URL Input */}
-              <div className="glass-card p-6">
-                <URLForm
-                  url={url}
-                  onUrlChange={setUrl}
-                  onSubmit={handleGenerate}
-                  isLoading={false}
-                />
+              <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800">
+                <label className="block text-sm font-medium text-zinc-300 mb-3">
+                  Website URL
+                </label>
+                <div className="flex gap-3">
+                  <input
+                    type="url"
+                    value={url}
+                    onChange={(e) => setUrl(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && handleGenerate()}
+                    placeholder="https://example.com"
+                    className="flex-1 px-4 py-3 rounded-lg bg-zinc-800 border border-zinc-700 text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#3b82f6] focus:border-transparent"
+                  />
+                  <button
+                    onClick={handleGenerate}
+                    disabled={!url}
+                    className="px-6 py-3 rounded-lg bg-[#3b82f6] text-white font-medium hover:bg-[#2563eb] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                  >
+                    <Video className="w-4 h-4" />
+                    Generate
+                  </button>
+                </div>
               </div>
 
               {/* Template Selector */}
-              <div className="glass-card p-6">
-                <TemplateSelector
-                  selected={template}
-                  onSelect={setTemplate}
-                  disabled={false}
-                />
-              </div>
-
-              {/* Duration Selector */}
-              <div className="glass-card p-6">
+              <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800">
                 <label className="block text-sm font-medium text-zinc-300 mb-3">
-                  Video Duration
+                  Video Style
                 </label>
-                <div className="flex gap-3">
-                  {[15, 30, 60].map((d) => (
-                    <button
-                      key={d}
-                      onClick={() => setDuration(d)}
-                      className={`duration-btn ${duration === d ? "selected" : ""}`}
-                    >
-                      {d}s
-                    </button>
-                  ))}
+                <div className="grid grid-cols-1 gap-3">
+                  <button
+                    onClick={() => setTemplate("cinematic-zoom")}
+                    className={`p-4 rounded-lg border text-left transition-all ${
+                      template === "cinematic-zoom"
+                        ? "bg-[#3b82f6]/10 border-[#3b82f6]"
+                        : "bg-zinc-800/50 border-zinc-700 hover:border-zinc-600"
+                    }`}
+                  >
+                    <div className="font-medium text-white">Cinematic Zoom</div>
+                    <div className="text-sm text-zinc-400">Dramatic zoom effect with parallax</div>
+                  </button>
                 </div>
               </div>
             </div>
           )}
 
-          {/* Always render canvas (needed for generation) */}
-          <canvas
-            ref={canvasRef}
-            className="hidden"
-            width={1920}
-            height={1080}
-          />
-
-          {stage === "generating" && (
+          {(stage === "analyzing" || stage === "generating") && (
             <div className="space-y-8">
-              <div className="glass-card p-8 text-center">
+              <div className="p-8 rounded-xl bg-zinc-900/50 border border-zinc-800 text-center">
                 <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-[#3b82f6]/10 flex items-center justify-center">
                   <Loader2 className="w-10 h-10 text-[#3b82f6] animate-spin" />
                 </div>
-                <h2 className="text-2xl font-semibold mb-2">Creating Your Video</h2>
+                <h2 className="text-2xl font-semibold mb-2">
+                  {stage === "analyzing" ? "Analyzing Website" : "Creating Your Video"}
+                </h2>
                 <p className="text-zinc-400 mb-6">{status}</p>
                 
                 {/* Progress Bar */}
@@ -189,20 +226,41 @@ export default function CreatePage() {
             </div>
           )}
 
-          {stage === "preview" && (
+          {stage === "preview" && videoUrl && (
             <div className="space-y-8">
-              <VideoPreview
-                blob={blob}
-                videoUrl={videoUrl}
-                onReset={handleReset}
-              />
+              {/* Video Player */}
+              <div className="rounded-xl bg-zinc-900/50 border border-zinc-800 overflow-hidden">
+                <video
+                  src={videoUrl}
+                  controls
+                  autoPlay
+                  className="w-full aspect-video"
+                />
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex gap-4">
+                <button
+                  onClick={handleDownload}
+                  className="flex-1 py-4 rounded-lg bg-[#3b82f6] text-white font-medium hover:bg-[#2563eb] transition-colors flex items-center justify-center gap-2"
+                >
+                  <Download className="w-5 h-5" />
+                  Download Video
+                </button>
+                <button
+                  onClick={handleReset}
+                  className="px-6 py-4 rounded-lg bg-zinc-800 text-white font-medium hover:bg-zinc-700 transition-colors"
+                >
+                  Create Another
+                </button>
+              </div>
             </div>
           )}
 
           {/* Tips Section (only show during input) */}
           {stage === "input" && (
             <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="glass-card p-6">
+              <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800">
                 <h3 className="font-semibold mb-2 flex items-center gap-2">
                   <Lightbulb className="w-5 h-5 text-[#3b82f6]" />
                   Pro Tips
@@ -213,15 +271,15 @@ export default function CreatePage() {
                   <li>• Product pages and portfolios make great promo videos</li>
                 </ul>
               </div>
-              <div className="glass-card p-6">
+              <div className="p-6 rounded-xl bg-zinc-900/50 border border-zinc-800">
                 <h3 className="font-semibold mb-2 flex items-center gap-2">
                   <Film className="w-5 h-5 text-[#3b82f6]" />
                   Video Formats
                 </h3>
                 <ul className="text-sm text-zinc-400 space-y-2">
-                  <li>• Output format: WebM (VP9 codec)</li>
+                  <li>• Output format: WebM (VP8 codec)</li>
                   <li>• Resolution: 1920x1080 (Full HD)</li>
-                  <li>• Frame rate: 30fps</li>
+                  <li>• Frame rate: 24fps</li>
                   <li>• Works in Chrome, Firefox, Edge, and Brave</li>
                 </ul>
               </div>
