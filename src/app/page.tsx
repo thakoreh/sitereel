@@ -37,8 +37,8 @@ export default function HomePage() {
               </h1>
               
               <p className="text-base text-zinc-400 leading-relaxed max-w-[65ch] mb-10">
-                Paste a URL, pick a style, and get a promotional video in 30 seconds. 
-                Built for landing pages, portfolios, and product showcases.
+                Paste a URL, pick a style, get a promotional video in seconds. 
+                The video above was generated from this very page. No recording, no editing.
               </p>
               
               <div className="flex flex-col sm:flex-row items-start gap-4">
@@ -66,10 +66,10 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Right side - demo video */}
+            {/* Right side - demo video output */}
             <div className="lg:col-span-2 mt-8 lg:mt-0">
               <div className="relative">
-                <div className="w-full aspect-video rounded-2xl bg-[rgba(255,255,255,0.03)] border border-white/6 overflow-hidden">
+                <div className="w-full aspect-video rounded-2xl bg-[rgba(255,255,255,0.03)] border border-white/6 overflow-hidden shadow-2xl shadow-black/50">
                   <video
                     id="demo-video"
                     autoPlay
@@ -81,8 +81,9 @@ export default function HomePage() {
                     <source src="/sitereel/demo.webm" type="video/webm" />
                   </video>
                 </div>
-                <div className="absolute -bottom-3 -right-3 w-24 h-24 rounded-xl bg-[#3b82f6]/10 border border-white/6 flex items-center justify-center">
-                  <span className="text-xs font-medium text-[#3b82f6]">Live Demo</span>
+                <div className="absolute -bottom-3 left-6 px-3 py-1.5 rounded-lg bg-[#09090b] border border-white/10 flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="text-xs font-medium text-zinc-400">Generated in 6 seconds</span>
                 </div>
               </div>
             </div>
