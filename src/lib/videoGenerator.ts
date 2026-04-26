@@ -139,7 +139,7 @@ function renderFrame(
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   
   // Fill background with dark color
-  ctx.fillStyle = "#050a14";
+  ctx.fillStyle = "#09090b";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   
   ctx.save();

@@ -151,6 +151,14 @@ export default function CreatePage() {
             </div>
           )}
 
+          {/* Always render canvas (needed for generation) */}
+          <canvas
+            ref={canvasRef}
+            className="hidden"
+            width={1920}
+            height={1080}
+          />
+
           {stage === "generating" && (
             <div className="space-y-8">
               <div className="glass-card p-8 text-center">
@@ -170,14 +178,6 @@ export default function CreatePage() {
                   </div>
                   <p className="text-sm text-zinc-400 mt-2">{Math.round(progress)}%</p>
                 </div>
-
-                {/* Hidden canvas for rendering */}
-                <canvas
-                  ref={canvasRef}
-                  className="hidden"
-                  width={1920}
-                  height={1080}
-                />
               </div>
             </div>
           )}

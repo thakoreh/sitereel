@@ -12,18 +12,26 @@ interface URLFormProps {
 export default function URLForm({ url, onUrlChange, onSubmit, isLoading }: URLFormProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (url.trim() && !isLoading) {
+    let finalUrl = url.trim();
+    if (!finalUrl) return;
+    if (!finalUrl.match(/^https?:\/\//)) {
+      finalUrl = "https://" + finalUrl;
+      onUrlChange(finalUrl);
+    }
+    if (!isLoading) {
       onSubmit();
     }
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let value = e.target.value;
-    // Add protocol if missing
-    if (value && !value.match(/^https?:\/\//)) {
-      value = "https://" + value;
+    onUrlChange(e.target.value);
+  };
+
+  const handleBlur = () => {
+    // Add protocol on blur if missing
+    if (url && !url.match(/^https?:\/\//)) {
+      onUrlChange("https://" + url);
     }
-    onUrlChange(value);
   };
 
   return (
@@ -37,6 +45,7 @@ export default function URLForm({ url, onUrlChange, onSubmit, isLoading }: URLFo
             type="text"
             value={url}
             onChange={handleInputChange}
+            onBlur={handleBlur}
             placeholder="Enter website URL (e.g., example.com)"
             className="input-field pl-12 pr-4 py-4 text-lg"
             disabled={isLoading}
